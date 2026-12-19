@@ -26,7 +26,7 @@
     return group;
   }
 
-  /* --- Lighting (Matches Video's Purple Rim + Pink Monitor Glow) --- */
+  /* --- Lighting --- */
   const ambientLight = new THREE.AmbientLight(0xd9c8ff, 0.55);
   scene.add(ambientLight);
 
@@ -77,11 +77,9 @@
     sctx.fillStyle = grad;
     sctx.fillRect(0, 0, 512, 320);
 
-    // Subtle glass UI editor overlay
     sctx.fillStyle = "rgba(22, 10, 32, 0.28)";
     sctx.fillRect(26, 26, 460, 268);
 
-    // Window dots
     ["#ff5f56", "#ffbd2e", "#27c93f"].forEach((c, i) => {
       sctx.fillStyle = c;
       sctx.beginPath();
@@ -89,7 +87,6 @@
       sctx.fill();
     });
 
-    // Animated typing code bars
     const scrollOffset = (time * 28) % 24;
     for (let i = 0; i < 9; i++) {
       const y = 76 + i * 22 - (scrollOffset * 0.35);
@@ -98,7 +95,6 @@
       sctx.fillRect(46 + (i % 2) * 24, y, w, 8);
     }
 
-    // Blinking cursor
     if (Math.floor(time * 3) % 2 === 0) {
       sctx.fillStyle = "#ffffff";
       sctx.fillRect(220, 240, 10, 16);
@@ -109,17 +105,14 @@
 
   const screenMat = new THREE.MeshBasicMaterial({ map: screenTexture });
 
-  /* =========================================================
-     MASTER STAGE GROUP (Holds Character + Chair + Desk)
-     ========================================================= */
+  /* MASTER STAGE GROUP */
   const stageGroup = new THREE.Group();
   scene.add(stageGroup);
 
-  /* --- A. CHARACTER GROUP --- */
+  /* --- CHARACTER GROUP --- */
   const characterGroup = new THREE.Group();
   stageGroup.add(characterGroup);
 
-  // 1. Torso / Hoodie
   const torsoGroup = new THREE.Group();
   characterGroup.add(torsoGroup);
 
@@ -128,24 +121,21 @@
   chest.position.set(0, 0.94, -0.04);
   torsoGroup.add(chest);
 
-  // Rounded shoulders
   const shoulderBar = createCapsule(0.145, 0.44, hoodieMat);
   shoulderBar.rotation.z = Math.PI / 2;
   shoulderBar.position.set(0, 1.18, -0.04);
   torsoGroup.add(shoulderBar);
 
-  // Hoodie collar / neck rim
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.055, 14, 26), hoodieMat);
   collar.rotation.x = Math.PI / 2 + 0.12;
   collar.position.set(0, 1.27, -0.04);
   torsoGroup.add(collar);
 
-  // Neck
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.18, 18), skinMat);
   neck.position.set(0, 1.32, -0.02);
   torsoGroup.add(neck);
 
-  // 2. Stylized Cartoon Head + Backwards Cap (Matches Video!)
+  /* --- HEAD + CAP --- */
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 1.58, -0.01);
   characterGroup.add(headGroup);
@@ -154,7 +144,6 @@
   cranium.scale.set(0.95, 1.07, 0.96);
   headGroup.add(cranium);
 
-  // Ears
   [-1, 1].forEach((side) => {
     const ear = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 14), skinMat);
     ear.scale.set(0.65, 1.1, 0.75);
@@ -162,7 +151,6 @@
     headGroup.add(ear);
   });
 
-  // Backwards Baseball Cap (White Crown + Black Backwards Brim)
   const capCrown = new THREE.Mesh(
     new THREE.SphereGeometry(0.308, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.52),
     capWhiteMat
@@ -181,7 +169,6 @@
   capButton.position.set(0, 0.36, -0.05);
   headGroup.add(capButton);
 
-  // Backwards Brim sticking out behind the head
   const capBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.024, 24, 1, false, 0, Math.PI), capDarkMat);
   capBrim.scale.set(1.05, 1, 1.25);
   capBrim.rotation.y = Math.PI / 2;
@@ -189,12 +176,11 @@
   capBrim.position.set(0, 0.06, -0.26);
   headGroup.add(capBrim);
 
-  // Dark Hair peeks on front & sides
   const hairFront = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.065, 0.12), hairMat);
   hairFront.position.set(0, 0.115, 0.22);
   headGroup.add(hairFront);
 
-  // Expressive Eyes + Eyebrows + Blinking
+  /* --- EYES --- */
   const eyesGroup = new THREE.Group();
   headGroup.add(eyesGroup);
   const eyelids = [];
@@ -214,26 +200,22 @@
     glint.position.set(side * 0.115, 0.035, 0.292);
     eyesGroup.add(glint);
 
-    // Eyelid for natural blinking
     const lid = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.02, 0.06), skinMat);
     lid.position.set(side * 0.105, 0.085, 0.27);
     eyesGroup.add(lid);
     eyelids.push(lid);
 
-    // Thick Cartoon Eyebrow
     const brow = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.032, 0.038), hairMat);
     brow.position.set(side * 0.108, 0.105, 0.268);
     brow.rotation.z = side * -0.07;
     headGroup.add(brow);
   });
 
-  // Nose
   const nose = new THREE.Mesh(new THREE.SphereGeometry(0.044, 16, 14), skinMat);
   nose.scale.set(0.95, 1.15, 1.15);
   nose.position.set(0, -0.045, 0.295);
   headGroup.add(nose);
 
-  // Signature Big Grinning Smile (Matches Video!)
   const mouthBacking = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.082, 0.04), mouthDarkMat);
   mouthBacking.position.set(0, -0.145, 0.255);
   headGroup.add(mouthBacking);
@@ -244,7 +226,7 @@
   smileTeeth.position.set(0, -0.145, 0.275);
   headGroup.add(smileTeeth);
 
-  // 3. Articulated Left & Right Arms (Relaxed in Hero -> Typing on Keyboard in What I Do)
+  /* --- ARMS --- */
   function createArm(side) {
     const shoulderPivot = new THREE.Group();
     shoulderPivot.position.set(side * 0.34, 1.16, -0.04);
@@ -273,7 +255,7 @@
   const rightArm = createArm(1);
   characterGroup.add(leftArm.shoulderPivot, rightArm.shoulderPivot);
 
-  // 4. Seated Lower Body (Hips, Bent Legs, Sneakers)
+  /* --- LOWER BODY --- */
   const lowerBodyGroup = new THREE.Group();
   characterGroup.add(lowerBodyGroup);
 
@@ -282,18 +264,15 @@
   lowerBodyGroup.add(pelvis);
 
   [-1, 1].forEach((side) => {
-    // Thigh extending forward on chair seat
     const thigh = createCapsule(0.095, 0.34, pantsMat);
     thigh.rotation.x = Math.PI / 2;
     thigh.position.set(side * 0.135, 0.57, 0.20);
     lowerBodyGroup.add(thigh);
 
-    // Calf going straight down to floor
     const calf = createCapsule(0.08, 0.38, pantsMat);
     calf.position.set(side * 0.135, 0.31, 0.38);
     lowerBodyGroup.add(calf);
 
-    // Sneaker resting on floor
     const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.095, 0.26), shoeMat);
     shoe.position.set(side * 0.135, 0.065, 0.45);
     lowerBodyGroup.add(shoe);
@@ -303,11 +282,10 @@
     lowerBodyGroup.add(sole);
   });
 
-  /* --- B. WORKSPACE GROUP (Chair + White Desk + Glowing Pink Monitor + Keyboard) --- */
+  /* --- WORKSPACE: CHAIR + DESK --- */
   const workspaceGroup = new THREE.Group();
   stageGroup.add(workspaceGroup);
 
-  // 1. Modern Studio Chair
   const chairGroup = new THREE.Group();
   workspaceGroup.add(chairGroup);
 
@@ -320,7 +298,6 @@
   backrest.rotation.x = -0.14;
   chairGroup.add(backrest);
 
-  // 4 Chair Legs
   [
     [-0.24, -0.25],
     [0.24, -0.25],
@@ -332,7 +309,7 @@
     chairGroup.add(leg);
   });
 
-  // 2. White Minimalist Desk with Slim Black Legs
+  /* --- DESK --- */
   const deskGroup = new THREE.Group();
   workspaceGroup.add(deskGroup);
 
@@ -340,18 +317,19 @@
   deskTop.position.set(0.06, 0.835, 0.86);
   deskGroup.add(deskTop);
 
-  // Side Metal Frame Legs
   [-0.68, 0.80].forEach((fx) => {
     const legFront = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.81, 0.04), metalDarkMat);
     legFront.position.set(fx, 0.405, 1.24);
+
     const legBack = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.81, 0.04), metalDarkMat);
     legBack.position.set(fx, 0.405, 0.48);
+
     const barBottom = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.035, 0.78), metalDarkMat);
     barBottom.position.set(fx, 0.02, 0.86);
     deskGroup.add(legFront, legBack, barBottom);
   });
 
-  // 3. Mechanical Keyboard + Keycaps + Mouse
+  /* --- KEYBOARD + MOUSE --- */
   const keyboardBase = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.026, 0.20), keyboardMat);
   keyboardBase.position.set(0.0, 0.875, 0.64);
   deskGroup.add(keyboardBase);
@@ -373,7 +351,7 @@
   mouse.position.set(0.45, 0.885, 0.65);
   deskGroup.add(mouse);
 
-  // 4. Tall Stylized Glowing Cup / Tumbler (Right side of desk, like video!)
+  /* --- CUP --- */
   const cupMat = new THREE.MeshStandardMaterial({
     color: 0xffd6e7,
     roughness: 0.25,
@@ -384,10 +362,10 @@
   cup.position.set(0.62, 0.96, 0.82);
   deskGroup.add(cup);
 
-  // 5. Glowing Pink-Purple Widescreen Monitor (Angled so viewer & developer both see the glow!)
+  /* --- MONITOR --- */
   const monitorGroup = new THREE.Group();
   monitorGroup.position.set(0.08, 0.86, 1.05);
-  monitorGroup.rotation.y = Math.PI - 0.38; // Faces character + angles glowing screen into camera view!
+  monitorGroup.rotation.y = Math.PI - 0.38;
   deskGroup.add(monitorGroup);
 
   const monitorBase = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.20), metalDarkMat);
@@ -406,12 +384,10 @@
   monitorScreen.position.set(0, 0.44, 0.021);
   monitorGroup.add(monitorScreen);
 
-  // Dedicated Pink-Coral Monitor Glow Light illuminating character's face & white desk
   const monitorGlowLight = new THREE.PointLight(0xff6b9d, 2.2, 5.5);
   monitorGlowLight.position.set(0, 0.44, 0.35);
   monitorGroup.add(monitorGlowLight);
 
-  // Subtle floor underglow shadow disc
   const floorGlow = new THREE.Mesh(
     new THREE.CircleGeometry(1.55, 36),
     new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.16 })
@@ -420,9 +396,7 @@
   floorGlow.position.set(0.05, 0.005, 0.55);
   workspaceGroup.add(floorGlow);
 
-  /* =========================================================
-     SCROLL CHOREOGRAPHY: HERO -> ABOUT -> WHAT I DO (SEATED)
-     ========================================================= */
+  /* --- SCROLL CHOREOGRAPHY --- */
   const heroEl = document.getElementById("home");
   const aboutEl = document.getElementById("about");
   const whatEl = document.getElementById("what-i-do");
@@ -452,13 +426,11 @@
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    // Update animated pink-purple monitor code screen
     drawMonitorScreen(t);
 
     smoothMouseX += (targetMouseX - smoothMouseX) * 0.08;
     smoothMouseY += (targetMouseY - smoothMouseY) * 0.08;
 
-    // Measure scroll progress across Sections 1 -> 2 -> 3
     const scrollY = window.scrollY;
     const h1 = heroEl.offsetHeight || window.innerHeight;
     const h2 = aboutEl.offsetHeight || window.innerHeight;
@@ -466,54 +438,70 @@
     const pAbout = smoothstep(scrollY / h1);
     const pDesk = smoothstep((scrollY - h1 * 0.85) / (h2 * 0.95));
 
-    // Smooth Camera Interpolation:
-    // Hero (0): Close-up bust centered
-    // About (1): Slight pull back, character on left
-    // What I Do (2): Wide 3/4 view showing full seated character typing at computer desk!
-    const camX = THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(0.0, 0.45, pAbout),
-      0.55,
-      pDesk
-    );
-    const camY = THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(1.56, 1.50, pAbout),
-      1.38,
-      pDesk
-    );
-    const camZ = THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(2.45, 2.95, pAbout),
-      4.55,
-      pDesk
-    );
+    /* RESPONSIVE CAMERA */
+    const isMobile = window.innerWidth <= 760;
+    let camX, camY, camZ, lookX, lookY;
+
+    if (isMobile) {
+      camX = THREE.MathUtils.lerp(0.0, 0.02, pDesk);
+      camY = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(1.58, 1.55, pAbout),
+        1.62,
+        pDesk
+      );
+      camZ = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(3.65, 4.35, pAbout),
+        7.7,
+        pDesk
+      );
+      lookX = THREE.MathUtils.lerp(0.0, 0.02, pDesk);
+      lookY = THREE.MathUtils.lerp(1.50, 0.92, pDesk);
+
+      stageGroup.position.x = THREE.MathUtils.lerp(-0.02, -0.03, pDesk);
+      stageGroup.rotation.y = THREE.MathUtils.lerp(0.0, 0.58, pDesk);
+    } else {
+      camX = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(0.0, 0.45, pAbout),
+        0.55,
+        pDesk
+      );
+      camY = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(1.56, 1.50, pAbout),
+        1.38,
+        pDesk
+      );
+      camZ = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(2.45, 2.95, pAbout),
+        4.55,
+        pDesk
+      );
+      lookX = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(0.0, 0.35, pAbout),
+        0.42,
+        pDesk
+      );
+      lookY = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(1.48, 1.42, pAbout),
+        0.92,
+        pDesk
+      );
+
+      stageGroup.position.x = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(0.0, -0.25, pAbout),
+        -0.78,
+        pDesk
+      );
+      stageGroup.rotation.y = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(0.0, 0.32, pAbout),
+        1.02,
+        pDesk
+      );
+    }
+
     camera.position.set(camX, camY, camZ);
-
-    const lookX = THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(0.0, 0.35, pAbout),
-      0.42,
-      pDesk
-    );
-    const lookY = THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(1.48, 1.42, pAbout),
-      0.92,
-      pDesk
-    );
     camera.lookAt(lookX, lookY, 0.25 * pDesk);
-
-    // Stage Rotation & Position:
-    // Rotates to ~58 degrees in "What I Do" so guy sits left-center facing right toward the pink monitor!
-    stageGroup.position.x = THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(0.0, -0.25, pAbout),
-      -0.78,
-      pDesk
-    );
     stageGroup.position.y = Math.sin(t * 1.8) * 0.012 * (1 - pDesk * 0.7);
-    stageGroup.rotation.y = THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(0.0, 0.32, pAbout),
-      1.02,
-      pDesk
-    );
 
-    // Reveal Chair, Desk, Monitor, Keyboard & Seated Lower Body cleanly during transition to What I Do
     const deskReveal = smoothstep((pDesk - 0.08) / 0.72);
     workspaceGroup.visible = deskReveal > 0.01;
     workspaceGroup.scale.setScalar(Math.max(0.001, deskReveal));
@@ -521,11 +509,9 @@
     lowerBodyGroup.scale.setScalar(Math.max(0.001, deskReveal));
     monitorGlowLight.intensity = 2.4 * deskReveal;
 
-    // Articulated Arms: Relaxed in Hero/About -> Actively Typing on Keyboard in What I Do!
     const typeL = Math.sin(t * 14.5) * 0.08 * pDesk;
     const typeR = Math.cos(t * 15.2) * 0.08 * pDesk;
 
-    // Shoulder forward raise toward desk
     leftArm.shoulderPivot.rotation.x = THREE.MathUtils.lerp(0.08, -0.58, pDesk) + typeL * 0.35;
     leftArm.shoulderPivot.rotation.z = THREE.MathUtils.lerp(0.14, 0.06, pDesk);
     leftArm.elbowPivot.rotation.x = THREE.MathUtils.lerp(-0.18, -1.05, pDesk) + typeL;
@@ -536,7 +522,6 @@
     rightArm.elbowPivot.rotation.x = THREE.MathUtils.lerp(-0.18, -1.05, pDesk) + typeR;
     rightArm.elbowPivot.rotation.z = THREE.MathUtils.lerp(0.0, 0.28, pDesk);
 
-    // Head Tracking (Follows mouse in Hero/About, looks at glowing screen + subtle mouse glance while typing!)
     const mouseYaw = smoothMouseX * 0.42 * (1 - pDesk * 0.65);
     const mousePitch = -smoothMouseY * 0.24 * (1 - pDesk * 0.5);
     const screenFocusPitch = 0.08 * pDesk + Math.sin(t * 2.4) * 0.03 * pDesk;
@@ -544,7 +529,6 @@
     headGroup.rotation.y = mouseYaw - 0.08 * pDesk;
     headGroup.rotation.x = mousePitch + screenFocusPitch;
 
-    // Natural Eye Blinking
     const blinkCycle = t % 4.2;
     const blinkClose = blinkCycle > 4.02 ? Math.sin(((blinkCycle - 4.02) / 0.18) * Math.PI) : 0;
     eyelids.forEach((lid) => {
@@ -556,19 +540,33 @@
   }
   animate();
 
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  /* RESPONSIVE RESIZE FIX */
+  function resizeHeroScene() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    camera.aspect = width / height;
+    camera.fov = width <= 760 ? 42 : 36;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height);
+  }
+
+  resizeHeroScene();
+  window.addEventListener("resize", resizeHeroScene, { passive: true });
 })();
 
 
+/* =========================================================
+   INTERACTIVE 3D TECHSTACK
+   ========================================================= */
 (function initTechstack3D() {
   if (typeof THREE === "undefined") return;
 
   const canvas = document.getElementById("techstack-canvas");
   const wrap = canvas.parentElement;
+
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(wrap.clientWidth, wrap.clientHeight);
@@ -579,6 +577,7 @@
   camera.position.set(0, 0, 12.5);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+
   const dir1 = new THREE.DirectionalLight(0xffffff, 0.95);
   dir1.position.set(5, 8, 7);
   scene.add(dir1);
@@ -602,13 +601,12 @@
     const c = document.createElement("canvas");
     c.width = 256;
     c.height = 256;
+
     const ctx = c.getContext("2d");
 
-    // Glossy ceramic white base
     ctx.fillStyle = "#f4f3f8";
     ctx.fillRect(0, 0, 256, 256);
 
-    // Centered badge logo
     ctx.fillStyle = item.bg;
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(72, 72, 112, 112, 22) : ctx.fillRect(72, 72, 112, 112);
@@ -628,11 +626,13 @@
 
   stackItems.forEach((item) => {
     const radius = 0.62 + Math.random() * 0.36;
+
     const mat = new THREE.MeshStandardMaterial({
       map: createSphereTexture(item),
       roughness: 0.22,
       metalness: 0.08,
     });
+
     const mesh = new THREE.Mesh(sphereGeo, mat);
     mesh.scale.setScalar(radius);
     mesh.position.set(
@@ -640,17 +640,23 @@
       (Math.random() - 0.5) * 4.5,
       (Math.random() - 0.5) * 3
     );
+
     scene.add(mesh);
 
     balls.push({
       mesh,
       radius,
-      vel: new THREE.Vector3((Math.random() - 0.5) * 0.04, (Math.random() - 0.5) * 0.04, 0),
+      vel: new THREE.Vector3(
+        (Math.random() - 0.5) * 0.04,
+        (Math.random() - 0.5) * 0.04,
+        0
+      ),
     });
   });
 
-  // Mouse Collider in 3D space
+  /* Mouse Collider */
   const mouse3D = new THREE.Vector3(999, 999, 0);
+
   canvas.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -658,51 +664,60 @@
     mouse3D.set(nx * 6.5, ny * 3.8, 0.5);
   });
 
-  canvas.addEventListener("mouseleave", () => mouse3D.set(999, 999, 0));
+  canvas.addEventListener("mouseleave", () => {
+    mouse3D.set(999, 999, 0);
+  });
 
-  // Click to Burst Radial Impulse
+  /* Click to Burst */
   canvas.addEventListener("click", () => {
     balls.forEach((b) => {
       const dir = b.mesh.position.clone().normalize().add(
-        new THREE.Vector3((Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.4)
+        new THREE.Vector3(
+          (Math.random() - 0.5) * 0.6,
+          (Math.random() - 0.5) * 0.6,
+          (Math.random() - 0.5) * 0.4
+        )
       );
       b.vel.add(dir.multiplyScalar(0.32));
     });
   });
 
+  /* Physics Animation */
   function stepPhysics() {
     requestAnimationFrame(stepPhysics);
 
     for (let i = 0; i < balls.length; i++) {
       const a = balls[i];
 
-      // Gentle central attraction
       a.vel.x += -a.mesh.position.x * 0.0022;
       a.vel.y += -a.mesh.position.y * 0.0028;
       a.vel.z += -a.mesh.position.z * 0.003;
 
-      // Cursor force-field push
       const diffM = a.mesh.position.clone().sub(mouse3D);
       const distM = diffM.length();
+
       if (distM < a.radius + 1.65 && distM > 0.001) {
         const push = (a.radius + 1.65 - distM) * 0.055;
         a.vel.add(diffM.normalize().multiplyScalar(push));
       }
 
-      // Elastic Sphere-to-Sphere collisions
+      /* Sphere-to-Sphere Collisions */
       for (let j = i + 1; j < balls.length; j++) {
         const b = balls[j];
         const delta = b.mesh.position.clone().sub(a.mesh.position);
         const dist = delta.length();
         const minDist = a.radius + b.radius + 0.06;
+
         if (dist < minDist && dist > 0.0001) {
           const normal = delta.divideScalar(dist);
           const overlap = (minDist - dist) * 0.5;
+
           a.mesh.position.addScaledVector(normal, -overlap);
           b.mesh.position.addScaledVector(normal, overlap);
 
           const relVel = b.vel.clone().sub(a.vel);
           const sepVel = relVel.dot(normal);
+
           if (sepVel < 0) {
             const impulse = normal.multiplyScalar(-sepVel * 0.65);
             a.vel.sub(impulse);
@@ -719,6 +734,7 @@
 
     renderer.render(scene, camera);
   }
+
   stepPhysics();
 
   window.addEventListener("resize", () => {
@@ -729,16 +745,23 @@
 })();
 
 
+/* =========================================================
+   TIMELINE SCROLL BEAM
+   ========================================================= */
 (function initTimelineBeam() {
   const wrapper = document.getElementById("timeline-wrapper");
   const beam = document.getElementById("timeline-beam");
+
   if (!wrapper || !beam) return;
+
   function updateBeam() {
     const rect = wrapper.getBoundingClientRect();
     const trigger = window.innerHeight * 0.65;
     const progress = Math.max(0, Math.min(1, (trigger - rect.top) / rect.height));
+
     beam.style.height = (progress * 100).toFixed(2) + "%";
   }
+
   window.addEventListener("scroll", updateBeam, { passive: true });
   window.addEventListener("resize", updateBeam);
   updateBeam();
